@@ -1,4 +1,6 @@
-[gd_scene load_steps=21 format=3 uid="uid://clf72f1beptp0"]
+[gd_scene load_steps=22 format=3 uid="uid://clf72f1beptp0"]
+
+[ext_resource type="Script" uid="uid://c315nkoqfmtw3" path="res://arena.gd" id="1_ubfh8"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vitpe"]
 size = Vector3(40, 1, 40)
@@ -64,6 +66,7 @@ background_mode = 2
 sky = SubResource("Sky_4vgkv")
 
 [node name="Arena" type="Node3D"]
+script = ExtResource("1_ubfh8")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.7660444, 1.0226522e-08, -0.6427876, 0.6427876, -2.809714e-08, 0.7660444, -1.0226521e-08, -1, -2.8097139e-08, 0, 40, 0)
