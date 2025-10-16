@@ -1,0 +1,48 @@
+[gd_scene load_steps=5 format=3 uid="uid://d3itycm8kc7o5"]
+
+[ext_resource type="Script" uid="uid://4nodgsivev2j" path="res://racine.gd" id="1_0tuo0"]
+[ext_resource type="PackedScene" uid="uid://clf72f1beptp0" path="res://arena.tscn" id="1_4vgkv"]
+[ext_resource type="PackedScene" uid="uid://csymu1v2pw1lk" path="res://car.tscn" id="2_xsnwh"]
+[ext_resource type="PackedScene" uid="uid://k5rk8l0p6ebw" path="res://ball.tscn" id="3_rkcwo"]
+
+[node name="Racine" type="Node3D"]
+script = ExtResource("1_0tuo0")
+
+[node name="Arena" parent="." instance=ExtResource("1_4vgkv")]
+
+[node name="Ball" parent="." instance=ExtResource("3_rkcwo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+
+[node name="Car" parent="." instance=ExtResource("2_xsnwh")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -15, 2.5, 0)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="ScoreLabel" type="Label" parent="UI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -63.5
+offset_right = 63.5
+offset_bottom = 179.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 64
+text = "0 - 0
+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="UI"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -26.0
+offset_top = -38.0
+offset_right = 24.0
+offset_bottom = -11.0
+grow_horizontal = 2
+grow_vertical = 0
+value = 100.0
