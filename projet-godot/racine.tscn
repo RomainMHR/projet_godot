@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3 uid="uid://d3itycm8kc7o5"]
+
+[ext_resource type="PackedScene" uid="uid://clf72f1beptp0" path="res://arena.tscn" id="1_4vgkv"]
+[ext_resource type="PackedScene" uid="uid://csymu1v2pw1lk" path="res://car.tscn" id="2_xsnwh"]
+[ext_resource type="PackedScene" uid="uid://k5rk8l0p6ebw" path="res://ball.tscn" id="3_rkcwo"]
+
+[node name="Racine" type="Node3D"]
+
+[node name="Arena" parent="." instance=ExtResource("1_4vgkv")]
+
+[node name="Car" parent="." instance=ExtResource("2_xsnwh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8402767, 1.000001, -1.0479808)
+
+[node name="Ball" parent="." instance=ExtResource("3_rkcwo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.477461, 1.2358994, 3.1817322)
