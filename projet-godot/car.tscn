@@ -24,6 +24,8 @@ continuous_cd = true
 linear_damp = 0.5
 angular_damp = 2.0
 script = ExtResource("1_7822p")
+engine_power = 30.0
+steering_power = 10.0
 
 [node name="cockpit_collision" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.4)

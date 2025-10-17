@@ -1,8 +1,8 @@
 extends RigidBody3D
 
 # Paramètres de contrôle
-@export var engine_power := 50.0
-@export var steering_power := 2.0
+@export var engine_power := 40.0
+@export var steering_power := 1.0
 @export var boost_multiplier := 2.0
 
 # Système de boost
