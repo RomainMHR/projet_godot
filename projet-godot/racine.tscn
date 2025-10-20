@@ -54,8 +54,8 @@ text = "5:00"
 
 [node name="Arena" parent="." instance=ExtResource("1_4vgkv")]
 
-[node name="Ball" parent="." instance=ExtResource("3_rkcwo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
-
 [node name="Car" parent="." instance=ExtResource("2_xsnwh")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -30, 0.5, 0)
+
+[node name="Ball" parent="." instance=ExtResource("3_rkcwo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)

@@ -4,12 +4,16 @@
 bounce = 0.7
 
 [sub_resource type="SphereMesh" id="SphereMesh_cbx31"]
+radius = 0.8
+height = 1.6
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_x8fbi"]
+radius = 0.8
 
 [node name="Ball" type="RigidBody3D"]
 mass = 0.01
 physics_material_override = SubResource("PhysicsMaterial_x8fbi")
+continuous_cd = true
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 mesh = SubResource("SphereMesh_cbx31")
