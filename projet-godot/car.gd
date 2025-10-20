@@ -13,7 +13,7 @@ extends RigidBody3D
 # Système de saut
 @export var jump_force := 15.0
 @export var double_jump_force := 12.0
-@export var air_control := 0.5  # Contrôle en l'air (0 = aucun, 1 = normal)
+@export var air_control := 0.5
 
 var current_boost := 100.0
 var boost_active := false
@@ -22,7 +22,7 @@ var boost_active := false
 var can_jump := true
 var can_double_jump := false
 var jump_timer := 0.0
-var max_jump_delay := 1.5  # Temps max pour faire le double saut
+var max_jump_delay := 1.5
 
 signal boost_changed(value)
 
@@ -36,9 +36,18 @@ func is_on_ground() -> bool:
 	return result.size() > 0
 
 func _physics_process(delta):
-	# Récupérer les inputs
-	var forward = Input.get_axis("ui_down", "ui_up")
-	var turn = Input.get_axis("ui_left", "ui_right")
+	# Récupérer les inputs - Joueur 1
+	var forward = 0.0
+	var turn = 0.0
+	
+	if Input.is_action_pressed("p1_forward"):
+		forward += 1.0
+	if Input.is_action_pressed("p1_backward"):
+		forward -= 1.0
+	if Input.is_action_pressed("p1_left"):
+		turn += 1.0
+	if Input.is_action_pressed("p1_right"):
+		turn -= 1.0
 	
 	# Vérifier si on est au sol
 	var grounded = is_on_ground()
@@ -50,12 +59,11 @@ func _physics_process(delta):
 		jump_timer = 0.0
 	else:
 		jump_timer += delta
-		# Désactiver le double saut après un certain temps
 		if jump_timer > max_jump_delay:
 			can_double_jump = false
 	
-	# Input de saut (Shift ou autre touche)
-	if Input.is_action_just_pressed("ui_shift"):  # Shift gauche
+	# Input de saut - Joueur 1
+	if Input.is_action_just_pressed("p1_jump"):
 		if can_jump and grounded:
 			# Premier saut
 			apply_central_impulse(Vector3.UP * jump_force)
@@ -63,13 +71,12 @@ func _physics_process(delta):
 			can_double_jump = true
 		elif can_double_jump and not grounded:
 			# Double saut
-			# Annuler la vélocité verticale actuelle pour un saut plus prévisible
 			linear_velocity.y = 0
 			apply_central_impulse(Vector3.UP * double_jump_force)
 			can_double_jump = false
 	
-	# Gestion du boost
-	var boost_input = Input.is_action_pressed("ui_accept")
+	# Gestion du boost - Joueur 1
+	var boost_input = Input.is_action_pressed("p1_boost")
 	boost_active = boost_input and current_boost > 0
 	
 	if boost_active:
@@ -98,7 +105,7 @@ func _physics_process(delta):
 	if not grounded:
 		steering *= air_control
 	
-	var torque = Vector3.UP * -turn * steering
+	var torque = Vector3.UP * turn * steering
 	apply_torque(torque)
 	
 	# Limiter la vitesse maximale
@@ -106,6 +113,6 @@ func _physics_process(delta):
 	if linear_velocity.length() > max_speed:
 		linear_velocity = linear_velocity.normalized() * max_speed
 	
-	# Plaquer au sol (seulement si on ne saute pas)
+	# Plaquer au sol
 	if not grounded and linear_velocity.y < 0:
 		apply_central_force(Vector3.DOWN * 50.0)
