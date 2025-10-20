@@ -2,27 +2,33 @@ extends Node3D
 
 @onready var score_label = $UI/ScoreLabel
 @onready var boost_bar = $UI/ProgressBar
+@onready var boost_bar2 = $UI/ProgressBar2
 @onready var timer_label = $UI/TimerLabel
 
-@export var match_duration := 300.0  # 5 minutes en secondes (ajustable dans l'inspecteur)
+@export var match_duration := 300.0
 var time_remaining := 0.0
 var match_ended := false
 
+# Positions de départ des voitures
+var car1_start_position := Vector3(-30, 0.5, 0)
+var car1_start_rotation := Vector3(0, deg_to_rad(-90), 0)
+var car2_start_position := Vector3(30, 0.5, 0)
+var car2_start_rotation := Vector3(0, deg_to_rad(90), 0)
+
 func _ready():
-	# Connecter le signal de l'arène
 	$Arena.goal_scored.connect(_on_goal_scored)
+	$Arena.reset_positions.connect(_on_reset_positions)
 	update_score_display()
 	
-	# Connecter le signal de boost de la voiture
-	$Car.boost_changed.connect(_on_boost_changed)
+	# Connecter les deux voitures
+	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car.boost_changed.connect(_on_boost_changed_p1)
+	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2.boost_changed.connect(_on_boost_changed_p2)
 	
-	# Initialiser le timer
 	time_remaining = match_duration
 	update_timer_display()
 
 func _process(delta):
 	if not match_ended:
-		# Décompter le temps
 		time_remaining -= delta
 		
 		if time_remaining <= 0:
@@ -35,25 +41,43 @@ func _process(delta):
 func _on_goal_scored(_team):
 	update_score_display()
 
+func _on_reset_positions():
+	# Récupérer les voitures
+	var car1 = $UI/SplitScreenContainer/Player1Container/Player1Viewport/Car
+	var car2 = $UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2
+	
+	# Repositionner car1
+	car1.global_position = car1_start_position
+	car1.rotation = car1_start_rotation
+	car1.linear_velocity = Vector3.ZERO
+	car1.angular_velocity = Vector3.ZERO
+	
+	# Repositionner car2
+	car2.global_position = car2_start_position
+	car2.rotation = car2_start_rotation
+	car2.linear_velocity = Vector3.ZERO
+	car2.angular_velocity = Vector3.ZERO
+
 func update_score_display():
 	var left = $Arena.score_left
 	var right = $Arena.score_right
 	score_label.text = "%d - %d" % [left, right]
 
 func update_timer_display():
-	var minutes = int(time_remaining) / 60
+	var minutes = int(time_remaining) / 60.0
 	var seconds = int(time_remaining) % 60
 	timer_label.text = "%d:%02d" % [minutes, seconds]
 	
-	# Changer la couleur si moins de 30 secondes
 	if time_remaining <= 30:
 		timer_label.add_theme_color_override("font_color", Color.RED)
 	else:
 		timer_label.add_theme_color_override("font_color", Color.WHITE)
 
-func _on_boost_changed(value):
-	# Mettre à jour la barre de boost
+func _on_boost_changed_p1(value):
 	boost_bar.value = value
+
+func _on_boost_changed_p2(value):
+	boost_bar2.value = value
 
 func end_match():
 	print("Match terminé!")
@@ -61,11 +85,11 @@ func end_match():
 	var right = $Arena.score_right
 	
 	if left > right:
-		timer_label.text = "GAUCHE GAGNE!"
+		timer_label.text = "ROUGE GAGNE!"
 	elif right > left:
-		timer_label.text = "DROITE GAGNE!"
+		timer_label.text = "BLEU GAGNE!"
 	else:
 		timer_label.text = "ÉGALITÉ!"
 	
-	# Optionnel : arrêter la voiture
-	$Car.set_physics_process(false)
+	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car.set_physics_process(false)
+	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2.set_physics_process(false)
