@@ -69,19 +69,19 @@ sky = SubResource("Sky_4vgkv")
 script = ExtResource("1_ubfh8")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.7660444, 1.0226522e-08, -0.6427876, 0.6427876, -2.809714e-08, 0.7660444, -1.0226521e-08, -1, -2.8097139e-08, 0, 40, 0)
+transform = Transform3D(0.7660444, 1.0226522e-08, -0.6427876, 0.6427876, -2.809714e-08, 0.7660444, -1.0226521e-08, -1, -2.8097139e-08, 0, 50, 0)
 shadow_enabled = true
 
 [node name="DirectionalLight3D2" type="DirectionalLight3D" parent="."]
-transform = Transform3D(-0.76604444, 7.7196255e-08, 0.64278764, 0.64278764, -2.809714e-08, 0.76604444, 7.7196255e-08, 1, -2.809714e-08, 0, 40, 0)
+transform = Transform3D(-0.76604444, 7.7196255e-08, 0.64278764, 0.64278764, -2.809714e-08, 0.76604444, 7.7196255e-08, 1, -2.809714e-08, 0, 50, 0)
 shadow_enabled = true
 
 [node name="DirectionalLight3D3" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.99999994, 0, 0, 0, 0.7069833, 0.70723015, 0, -0.7072302, 0.70698327, 0, 40, 0)
+transform = Transform3D(0.99999994, 0, 0, 0, 0.7069833, 0.70723015, 0, -0.7072302, 0.70698327, 0, 50, 0)
 shadow_enabled = true
 
 [node name="DirectionalLight3D4" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.99999994, 0, 0, 0, -0.70710677, 0.7071067, 0, -0.70710677, -0.7071067, 0, 40, 0)
+transform = Transform3D(0.99999994, 0, 0, 0, -0.70710677, 0.7071067, 0, -0.70710677, -0.7071067, 0, 50, 0)
 shadow_enabled = true
 
 [node name="Floor" type="StaticBody3D" parent="."]
