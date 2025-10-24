@@ -24,7 +24,8 @@ func _ready():
 	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car2.boost_changed.connect(_on_boost_changed_p1)
 	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car.boost_changed.connect(_on_boost_changed_p2)
 	
-	time_remaining = match_duration
+	# Utiliser la durée définie dans GlobalSettings
+	time_remaining = GlobalSettings.match_duration
 	update_timer_display()
 
 func _process(delta):

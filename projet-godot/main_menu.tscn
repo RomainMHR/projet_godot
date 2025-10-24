@@ -1,0 +1,104 @@
+[gd_scene load_steps=2 format=3 uid="uid://cr1fmqmgw0fk2"]
+
+[ext_resource type="Script" uid="uid://bcmqy1rqks5sp" path="res://main_menu.gd" id="1_06t4h"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_06t4h")
+
+[node name="Fond" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.16862746, 0.16862746, 0.16862746, 1)
+
+[node name="MenuContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="MenuContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 72
+text = "ROCKET BALL"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="MenuContainer"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "JOUER"
+
+[node name="OptionsButton" type="Button" parent="MenuContainer"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "OPTIONS"
+
+[node name="QuitButton" type="Button" parent="MenuContainer"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "QUITTER"
+
+[node name="MatchDurationPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -150.0
+offset_right = 200.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MatchDurationPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="MatchDurationPanel/VBoxContainer"]
+layout_mode = 2
+text = "Durée du match :"
+
+[node name="Button1Min" type="Button" parent="MatchDurationPanel/VBoxContainer"]
+layout_mode = 2
+text = "1 Minute"
+
+[node name="Button3Min" type="Button" parent="MatchDurationPanel/VBoxContainer"]
+layout_mode = 2
+text = "3 Minutes"
+
+[node name="Button5Min" type="Button" parent="MatchDurationPanel/VBoxContainer"]
+layout_mode = 2
+text = "5 Minutes"
+
+[node name="BackButton" type="Button" parent="MatchDurationPanel/VBoxContainer"]
+layout_mode = 2
+text = "Retour"

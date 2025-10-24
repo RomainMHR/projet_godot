@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="projet_godot"
-run/main_scene="uid://d3itycm8kc7o5"
+run/main_scene="uid://cr1fmqmgw0fk2"
 config/features=PackedStringArray("4.5", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+GlobalSettings="*res://global_settings.gd"
 
 [input]
 
