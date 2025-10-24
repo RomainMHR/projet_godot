@@ -43,8 +43,8 @@ func _on_goal_scored(_team):
 
 func _on_reset_positions():
 	# Récupérer les voitures
-	var car1 = $UI/SplitScreenContainer/Player1Container/Player1Viewport/Car
-	var car2 = $UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2
+	var car1 = $UI/SplitScreenContainer/Player1Container/Player1Viewport/Car2
+	var car2 = $UI/SplitScreenContainer/Player2Container/Player2Viewport/Car
 	
 	# Repositionner car1
 	car1.global_position = car1_start_position
