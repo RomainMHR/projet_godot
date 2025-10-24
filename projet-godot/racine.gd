@@ -92,5 +92,5 @@ func end_match():
 	else:
 		timer_label.text = "ÉGALITÉ!"
 	
-	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car.set_physics_process(false)
-	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2.set_physics_process(false)
+	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car2.set_physics_process(false)
+	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car.set_physics_process(false)
