@@ -21,8 +21,8 @@ func _ready():
 	update_score_display()
 	
 	# Connecter les deux voitures
-	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car2.boost_changed.connect(_on_boost_changed_p1)
-	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car.boost_changed.connect(_on_boost_changed_p2)
+	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car.boost_changed.connect(_on_boost_changed_p1)
+	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2.boost_changed.connect(_on_boost_changed_p2)
 	
 	# Utiliser la durée définie dans GlobalSettings
 	time_remaining = GlobalSettings.match_duration
@@ -44,8 +44,8 @@ func _on_goal_scored(_team):
 
 func _on_reset_positions():
 	# Récupérer les voitures
-	var car1 = $UI/SplitScreenContainer/Player1Container/Player1Viewport/Car2
-	var car2 = $UI/SplitScreenContainer/Player2Container/Player2Viewport/Car
+	var car1 = $UI/SplitScreenContainer/Player1Container/Player1Viewport/Car
+	var car2 = $UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2
 	
 	# Repositionner car1
 	car1.global_position = car1_start_position
@@ -92,5 +92,5 @@ func end_match():
 	else:
 		timer_label.text = "ÉGALITÉ!"
 	
-	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car2.set_physics_process(false)
-	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car.set_physics_process(false)
+	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car.set_physics_process(false)
+	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2.set_physics_process(false)
