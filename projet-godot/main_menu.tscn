@@ -102,3 +102,56 @@ text = "5 Minutes"
 [node name="BackButton" type="Button" parent="MatchDurationPanel/VBoxContainer"]
 layout_mode = 2
 text = "Retour"
+
+[node name="OptionsPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -150.0
+offset_right = 200.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="OptionsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="TitreOptions" type="Label" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "OPTIONS"
+horizontal_alignment = 1
+
+[node name="PleinEcran" type="Label" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+text = "Plein écran :"
+horizontal_alignment = 1
+
+[node name="FullscreenCheck" type="CheckBox" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+text = "Activer"
+alignment = 1
+
+[node name="Volume" type="Label" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+text = "Volume"
+horizontal_alignment = 1
+
+[node name="VolumeSlider" type="HSlider" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+value = 100.0
+
+[node name="BackButton" type="Button" parent="OptionsPanel/VBoxContainer"]
+layout_mode = 2
+text = "Retour"
