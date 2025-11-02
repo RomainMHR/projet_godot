@@ -10,6 +10,7 @@
 script = ExtResource("1_0tuo0")
 
 [node name="UI" type="CanvasLayer" parent="."]
+process_mode = 3
 
 [node name="ScoreLabel" type="Label" parent="UI"]
 z_index = 1
@@ -114,6 +115,50 @@ render_target_update_mode = 4
 
 [node name="Car2" parent="UI/SplitScreenContainer/Player2Container/Player2Viewport" instance=ExtResource("5_rlwjj")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 30, 0.5, 0)
+
+[node name="PausePanel" type="Panel" parent="UI"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/PausePanel"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="UI/PausePanel/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "PAUSE"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="UI/PausePanel/VBoxContainer"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+text = "Reprendre"
+
+[node name="RestartButton" type="Button" parent="UI/PausePanel/VBoxContainer"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+text = "Recommencer"
+
+[node name="MenuButton" type="Button" parent="UI/PausePanel/VBoxContainer"]
+custom_minimum_size = Vector2(200, 50)
+layout_mode = 2
+text = "Menu Principal"
 
 [node name="Arena" parent="." instance=ExtResource("1_4vgkv")]
 
