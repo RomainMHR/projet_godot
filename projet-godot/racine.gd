@@ -33,6 +33,10 @@ func _ready():
 	
 	time_remaining = GlobalSettings.match_duration
 	update_timer_display()
+	
+	# Si vous utilisez le panneau de fin
+	if has_node("UI/EndMatchPanel/VBoxContainer/ReturnButton"):
+		$UI/EndMatchPanel/VBoxContainer/ReturnButton.pressed.connect(_on_return_to_menu)
 
 func _input(event):
 	# Détecter la touche Échap
@@ -85,7 +89,7 @@ func update_score_display():
 	score_label.text = "%d - %d" % [left, right]
 
 func update_timer_display():
-	var minutes = int(time_remaining) / 60
+	var minutes = int(time_remaining) / 60.0
 	var seconds = int(time_remaining) % 60
 	timer_label.text = "%d:%02d" % [minutes, seconds]
 	
@@ -100,20 +104,62 @@ func _on_boost_changed_p1(value):
 func _on_boost_changed_p2(value):
 	boost_bar2.value = value
 
+@onready var end_match_panel = $UI/EndMatchPanel
+
 func end_match():
 	print("Match terminé!")
 	var left = $Arena.score_left
 	var right = $Arena.score_right
 	
-	if left > right:
-		timer_label.text = "ROUGE GAGNE!"
-	elif right > left:
-		timer_label.text = "BLEU GAGNE!"
-	else:
-		timer_label.text = "ÉGALITÉ!"
-	
+	# Arrêter les voitures
 	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car.set_physics_process(false)
 	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2.set_physics_process(false)
+	
+	# Déterminer le gagnant
+	var winner_text = ""
+	var winner_color = Color.WHITE
+	
+	if left > right:
+		winner_text = "ROUGE GAGNE!"
+		winner_color = Color(1, 0.2, 0, 1)
+	elif right > left:
+		winner_text = "BLEU GAGNE!"
+		winner_color = Color(0, 0.3, 1, 1)
+	else:
+		winner_text = "ÉGALITÉ!"
+		winner_color = Color(1, 1, 0, 1)
+	
+	# Afficher le panneau avec animation
+	show_end_panel(winner_text, winner_color, left, right)
+
+func show_end_panel(winner_text: String, winner_color: Color, score_left: int, score_right: int):
+	# Configurer le panneau
+	var winner_label = $UI/EndMatchPanel/VBoxContainer/WinnerLabel
+	var score_final = $UI/EndMatchPanel/VBoxContainer/ScoreLabel
+	var return_btn = $UI/EndMatchPanel/VBoxContainer/ReturnButton
+	
+	winner_label.text = winner_text
+	winner_label.add_theme_color_override("font_color", winner_color)
+	score_final.text = "Score Final\n%d - %d" % [score_left, score_right]
+	
+	# Connecter le bouton
+	if not return_btn.pressed.is_connected(_on_return_to_menu):
+		return_btn.pressed.connect(_on_return_to_menu)
+	
+	# Animation d'apparition
+	end_match_panel.visible = true
+	end_match_panel.modulate.a = 0
+	
+	var tween = create_tween()
+	tween.tween_property(end_match_panel, "modulate:a", 1.0, 0.5)
+	
+	# Animation du texte gagnant
+	winner_label.scale = Vector2(0.5, 0.5)
+	tween.parallel().tween_property(winner_label, "scale", Vector2(1.2, 1.2), 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_ELASTIC)
+	tween.tween_property(winner_label, "scale", Vector2(1.0, 1.0), 0.3)
+
+func _on_return_to_menu():
+	get_tree().change_scene_to_file("res://main_menu.tscn")
 
 # Fonctions du menu pause
 func _on_resume_pressed():
