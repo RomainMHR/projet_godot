@@ -45,9 +45,9 @@ func _physics_process(delta):
 	if Input.is_action_pressed("p1_backward"):
 		forward += 1.0
 	if Input.is_action_pressed("p1_left"):
-		turn += 1.0
+		turn += 10.0
 	if Input.is_action_pressed("p1_right"):
-		turn -= 1.0
+		turn -= 10.0
 	
 	# Vérifier si on est au sol
 	var grounded = is_on_ground()

@@ -43,24 +43,24 @@ material = SubResource("StandardMaterial3D_444vf")
 size = Vector3(80, 30, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_rlwjj"]
-size = Vector3(2, 5, 10)
+size = Vector3(1, 7, 12)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g21bf"]
 albedo_color = Color(1, 0.52156866, 0.39215687, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ns5mm"]
 material = SubResource("StandardMaterial3D_g21bf")
-size = Vector3(2, 5, 10)
+size = Vector3(1, 7, 12)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ns5mm"]
-size = Vector3(2, 5, 10)
+size = Vector3(1, 7, 12)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ubfh8"]
 albedo_color = Color(0.39069605, 0.58936167, 1, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_0tuo0"]
 material = SubResource("StandardMaterial3D_ubfh8")
-size = Vector3(2, 5, 10)
+size = Vector3(1, 7, 12)
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_vitpe"]
 
@@ -145,7 +145,7 @@ mesh = SubResource("BoxMesh_rlwjj")
 metadata/_edit_lock_ = true
 
 [node name="GoalLeft" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.99993145, -0.011710892, 0, 0.011710892, 0.99993145, -40, 2.5, 0)
+transform = Transform3D(1, 0, 0, 0, 0.99993145, -0.011710892, 0, 0.011710892, 0.99993145, -39.8, 3.5, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GoalLeft"]
 shape = SubResource("BoxShape3D_rlwjj")
@@ -156,7 +156,7 @@ mesh = SubResource("BoxMesh_ns5mm")
 metadata/_edit_lock_ = true
 
 [node name="GoalRight" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 2.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.8, 3.5, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GoalRight"]
 shape = SubResource("BoxShape3D_ns5mm")
