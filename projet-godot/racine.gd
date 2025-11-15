@@ -13,9 +13,9 @@ var is_paused := false
 
 # Positions de départ des voitures
 var car1_start_position := Vector3(-30, 0.5, 0)
-var car1_start_rotation := Vector3(0, deg_to_rad(-90), 0)
+var car1_start_rotation := Vector3(0, deg_to_rad(90), 0)
 var car2_start_position := Vector3(30, 0.5, 0)
-var car2_start_rotation := Vector3(0, deg_to_rad(90), 0)
+var car2_start_rotation := Vector3(0, deg_to_rad(-90), 0)
 
 func _ready():
 	$Arena.goal_scored.connect(_on_goal_scored)

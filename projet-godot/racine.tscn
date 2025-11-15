@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://4nodgsivev2j" path="res://racine.gd" id="1_0tuo0"]
 [ext_resource type="PackedScene" uid="uid://clf72f1beptp0" path="res://arena.tscn" id="1_4vgkv"]
-[ext_resource type="PackedScene" uid="uid://csymu1v2pw1lk" path="res://car.tscn" id="2_xsnwh"]
 [ext_resource type="PackedScene" uid="uid://k5rk8l0p6ebw" path="res://ball.tscn" id="3_rkcwo"]
-[ext_resource type="PackedScene" uid="uid://0c50y707kcw2" path="res://car2.tscn" id="5_rlwjj"]
+[ext_resource type="PackedScene" uid="uid://cbtbk5pdu2coh" path="res://car_realistic_2.tscn" id="3_rlwjj"]
+[ext_resource type="PackedScene" uid="uid://dwqt0gont4hkn" path="res://car_realistic_1.tscn" id="4_ns5mm"]
 
 [node name="Racine" type="Node3D"]
 script = ExtResource("1_0tuo0")
@@ -94,8 +94,8 @@ handle_input_locally = false
 size = Vector2i(576, 648)
 render_target_update_mode = 4
 
-[node name="Car" parent="UI/SplitScreenContainer/Player1Container/Player1Viewport" instance=ExtResource("2_xsnwh")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -30, 0.5, 0)
+[node name="Car" parent="UI/SplitScreenContainer/Player1Container/Player1Viewport" instance=ExtResource("4_ns5mm")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -30, 0.5, 0)
 
 [node name="Player2Container" type="SubViewportContainer" parent="UI/SplitScreenContainer"]
 layout_mode = 1
@@ -113,8 +113,8 @@ handle_input_locally = false
 size = Vector2i(576, 648)
 render_target_update_mode = 4
 
-[node name="Car2" parent="UI/SplitScreenContainer/Player2Container/Player2Viewport" instance=ExtResource("5_rlwjj")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 30, 0.5, 0)
+[node name="Car2" parent="UI/SplitScreenContainer/Player2Container/Player2Viewport" instance=ExtResource("3_rlwjj")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 30, 0.5, 0)
 
 [node name="PausePanel" type="Panel" parent="UI"]
 visible = false
