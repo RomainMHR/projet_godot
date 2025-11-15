@@ -24,6 +24,14 @@ var can_double_jump := false
 var jump_timer := 0.0
 var max_jump_delay := 1.5
 
+# Nouveaux paramètres de correction
+@export var auto_correct_enabled := true
+@export var flip_check_delay := 2.0  # Temps avant de vérifier si retourné
+@export var out_of_bounds_distance := 45.0  # Distance max du centre
+
+var flip_timer := 0.0
+var is_flipped := false
+
 signal boost_changed(value)
 
 func _ready():
@@ -116,3 +124,74 @@ func _physics_process(delta):
 	# Plaquer au sol
 	if not grounded and linear_velocity.y < 0:
 		apply_central_force(Vector3.DOWN * 50.0)
+		
+	# À la fin de _physics_process, ajoute :
+	check_flip_status(delta)
+	check_out_of_bounds()
+	
+# Vérifie si la voiture est retournée
+func check_flip_status(delta):
+	if not auto_correct_enabled:
+		return
+	
+	# Récupérer le vecteur "up" de la voiture
+	var up_direction = transform.basis.y
+	
+	# Si le vecteur pointe vers le bas, la voiture est retournée
+	if up_direction.y < -0.3:  # Seuil : -0.3 = environ 70° d'inclinaison
+		flip_timer += delta
+		is_flipped = true
+		
+		# Si retournée pendant plus de flip_check_delay secondes
+		if flip_timer >= flip_check_delay:
+			reset_car_orientation()
+			flip_timer = 0.0
+	else:
+		flip_timer = 0.0
+		is_flipped = false
+
+# Remet la voiture sur ses roues
+func reset_car_orientation():
+	# Arrêter tous les mouvements
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	
+	# Calculer la nouvelle rotation (garde seulement la rotation Y)
+	var current_y_rotation = rotation.y
+	
+	# Remettre la voiture droite, en gardant sa direction
+	rotation = Vector3(0, current_y_rotation, 0)
+	
+	# Remonter légèrement pour éviter d'être coincé
+	global_position.y += 2.0
+	
+	print("Voiture remise sur ses roues!")
+
+# Vérifie si la voiture est sortie du terrain
+func check_out_of_bounds():
+	var distance_from_center = global_position.length()
+	
+	# Si trop loin du centre
+	if distance_from_center > out_of_bounds_distance:
+		respawn_car()
+	
+	# Si tombée trop bas
+	if global_position.y < -10:
+		respawn_car()
+
+# Replace la voiture à sa position de départ
+func respawn_car():
+	# Arrêter tous les mouvements
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	
+	# Position de départ (à adapter selon ton jeu)
+	# Pour le joueur 1 : (-30, 1, 0)
+	# Pour le joueur 2 : (30, 1, 0)
+	var spawn_pos = Vector3(-30, 1, 0)  # Modifie selon le joueur
+	var spawn_rot = Vector3(0, deg_to_rad(90), 0)
+	
+	global_position = spawn_pos
+	rotation = spawn_rot
+	
+	print("Voiture replacée!")

@@ -137,7 +137,9 @@ func show_end_panel(winner_text: String, winner_color: Color, score_left: int, s
 	var winner_label = $UI/EndMatchPanel/VBoxContainer/WinnerLabel
 	var score_final = $UI/EndMatchPanel/VBoxContainer/ScoreLabel
 	var return_btn = $UI/EndMatchPanel/VBoxContainer/ReturnButton
+	var score_in_game = $UI/ScoreLabel
 	
+	score_in_game.visible = false	
 	winner_label.text = winner_text
 	winner_label.add_theme_color_override("font_color", winner_color)
 	score_final.text = "Score Final\n%d - %d" % [score_left, score_right]
