@@ -19,6 +19,10 @@ var car1_start_rotation := Vector3(0, deg_to_rad(90), 0)
 var car2_start_position := Vector3(30, 0.5, 0)
 var car2_start_rotation := Vector3(0, deg_to_rad(-90), 0)
 
+# NOUVEAU : Objectifs
+var achievements_p1: Achievements
+var achievements_p2: Achievements
+
 func _ready():
 	$Arena.goal_scored.connect(_on_goal_scored)
 	$Arena.reset_positions.connect(_on_reset_positions)
@@ -38,6 +42,16 @@ func _ready():
 	
 	if has_node("UI/EndMatchPanel/VBoxContainer/ReturnButton"):
 		$UI/EndMatchPanel/VBoxContainer/ReturnButton.pressed.connect(_on_return_to_menu)
+	
+	# Initialiser les objectifs
+	achievements_p1 = Achievements.new()
+	achievements_p2 = Achievements.new()
+	add_child(achievements_p1)
+	add_child(achievements_p2)
+	
+	# Connecter les signaux
+	achievements_p1.achievement_unlocked.connect(_on_achievement_unlocked_p1)
+	achievements_p2.achievement_unlocked.connect(_on_achievement_unlocked_p2)
 
 func _input(event):
 	if event.is_action_pressed("pause") and not match_ended:
@@ -64,37 +78,121 @@ func _process(delta):
 		
 		update_timer_display()
 		update_speed_displays()
+		
+		# Tracker si un joueur était en train de perdre
+		var left = $Arena.score_left
+		var right = $Arena.score_right
+		if left < right:
+			achievements_p1.set_was_losing()
+		elif right < left:
+			achievements_p2.set_was_losing()
 
 func update_speed_displays():
 	var car1 = $UI/SplitScreenContainer/Player1Container/Player1Viewport/Car
 	var car2 = $UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2
 	
-	# Calculer vitesse en km/h (multiplier par 3.6 pour convertir m/s en km/h)
 	var speed1 = car1.linear_velocity.length() * 3.6
 	var speed2 = car2.linear_velocity.length() * 3.6
 	
-	# Afficher avec couleur selon vitesse
+	# NOUVEAU : Mettre à jour les objectifs de vitesse
+	achievements_p1.update_max_speed(speed1)
+	achievements_p2.update_max_speed(speed2)
+	
 	speed_label1.text = "%d km/h" % int(speed1)
 	speed_label2.text = "%d km/h" % int(speed2)
 	
-	# Changer couleur selon vitesse
 	if speed1 > 80:
-		speed_label1.add_theme_color_override("font_color", Color(1, 0.2, 0))  # Rouge rapide
+		speed_label1.add_theme_color_override("font_color", Color(1, 0.2, 0))
 	elif speed1 > 50:
-		speed_label1.add_theme_color_override("font_color", Color(1, 0.8, 0))  # Orange moyen
+		speed_label1.add_theme_color_override("font_color", Color(1, 0.8, 0))
 	else:
-		speed_label1.add_theme_color_override("font_color", Color.WHITE)  # Blanc lent
+		speed_label1.add_theme_color_override("font_color", Color.WHITE)
 	
 	if speed2 > 80:
-		speed_label2.add_theme_color_override("font_color", Color(0, 0.4, 1))  # Bleu rapide
+		speed_label2.add_theme_color_override("font_color", Color(0, 0.4, 1))
 	elif speed2 > 50:
-		speed_label2.add_theme_color_override("font_color", Color(0.4, 0.8, 1))  # Cyan moyen
+		speed_label2.add_theme_color_override("font_color", Color(0.4, 0.8, 1))
 	else:
-		speed_label2.add_theme_color_override("font_color", Color.WHITE)  # Blanc lent
+		speed_label2.add_theme_color_override("font_color", Color.WHITE)
 
 func _on_goal_scored(team):
+	# Incrémenter les buts pour les objectifs
+	if team == "left":
+		achievements_p1.add_goal()
+	else:
+		achievements_p2.add_goal()
+	
 	update_score_display()
 	play_goal_animation(team)
+
+# Callbacks pour afficher les objectifs débloqués
+func _on_achievement_unlocked_p1(name: String, description: String, icon: String):
+	show_achievement_popup(name, description, icon, Color(1, 0.2, 0))
+
+func _on_achievement_unlocked_p2(name: String, description: String, icon: String):
+	show_achievement_popup(name, description, icon, Color(0, 0.4, 1))
+
+# NOUVEAU : Popup d'objectif débloqué
+func show_achievement_popup(achievement_name: String, description: String, icon: String, color: Color):
+	var popup = Panel.new()
+	popup.custom_minimum_size = Vector2(400, 120)
+	popup.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	popup.position = Vector2(-420, -140)
+	
+	var vbox = VBoxContainer.new()
+	vbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vbox.add_theme_constant_override("separation", 5)
+	popup.add_child(vbox)
+	
+	# Titre
+	var title = Label.new()
+	title.text = "🏆 OBJECTIF DÉBLOQUÉ!"
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(1, 0.8, 0))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(title)
+	
+	# Icône + Nom
+	var hbox = HBoxContainer.new()
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_child(hbox)
+	
+	var icon_label = Label.new()
+	icon_label.text = icon
+	icon_label.add_theme_font_size_override("font_size", 32)
+	hbox.add_child(icon_label)
+	
+	var name_label = Label.new()
+	name_label.text = " " + achievement_name
+	name_label.add_theme_font_size_override("font_size", 22)
+	name_label.add_theme_color_override("font_color", color)
+	hbox.add_child(name_label)
+	
+	# Description
+	var desc_label = Label.new()
+	desc_label.text = description
+	desc_label.add_theme_font_size_override("font_size", 14)
+	desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(desc_label)
+	
+	$UI.add_child(popup)
+	
+	# Animation d'entrée
+	popup.modulate.a = 0
+	popup.position.x += 50
+	
+	var tween = create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(popup, "modulate:a", 1.0, 0.3)
+	tween.tween_property(popup, "position:x", -420, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	
+	# Disparition après 3 secondes
+	await get_tree().create_timer(3.0).timeout
+	tween = create_tween()
+	tween.tween_property(popup, "modulate:a", 0.0, 0.3)
+	tween.tween_property(popup, "position:x", -470, 0.3)
+	await tween.finished
+	popup.queue_free()
 
 func _on_reset_positions():
 	var car1 = $UI/SplitScreenContainer/Player1Container/Player1Viewport/Car
@@ -133,57 +231,44 @@ func _on_boost_changed_p2(value):
 
 @onready var end_match_panel = $UI/EndMatchPanel
 
-# NOUVEAU : Animation de but
 func play_goal_animation(team: String):
-	# Créer un label temporaire pour "GOAL!"
 	var goal_label = Label.new()
 	goal_label.text = "GOAL!"
 	goal_label.add_theme_font_size_override("font_size", 120)
 	goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	goal_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	
-	# Couleur selon l'équipe
 	if team == "left":
-		goal_label.add_theme_color_override("font_color", Color(1, 0.2, 0))  # Rouge
+		goal_label.add_theme_color_override("font_color", Color(1, 0.2, 0))
 	else:
-		goal_label.add_theme_color_override("font_color", Color(0, 0.4, 1))  # Bleu
+		goal_label.add_theme_color_override("font_color", Color(0, 0.4, 1))
 	
-	# Position au centre de l'écran
 	goal_label.set_anchors_preset(Control.PRESET_CENTER)
 	goal_label.position = Vector2(-200, -100)
 	goal_label.size = Vector2(400, 200)
 	
-	# Ajouter à l'UI
 	$UI.add_child(goal_label)
 	
-	# Animation
 	goal_label.modulate.a = 0
 	goal_label.scale = Vector2(0.1, 0.1)
 	
 	var tween = create_tween()
 	tween.set_parallel(true)
-	
-	# Apparition + zoom
 	tween.tween_property(goal_label, "modulate:a", 1.0, 0.2)
 	tween.tween_property(goal_label, "scale", Vector2(1.3, 1.3), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	
-	# Attendre un peu
 	tween.chain()
 	tween.tween_property(goal_label, "scale", Vector2(1.0, 1.0), 0.2)
 	
-	# Disparition
 	tween.chain()
 	tween.tween_property(goal_label, "modulate:a", 0.0, 0.3)
 	tween.tween_property(goal_label, "scale", Vector2(2.0, 2.0), 0.3)
 	
-	# Supprimer après animation
 	await tween.finished
 	goal_label.queue_free()
 	
-	# Shake du score
 	shake_score_label()
 
-# NOUVEAU : Shake du score
 func shake_score_label():
 	var original_pos = score_label.position
 	var shake_amount = 10.0
@@ -208,6 +293,10 @@ func end_match():
 	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car.set_physics_process(false)
 	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2.set_physics_process(false)
 	
+	# NOUVEAU : Vérifier les objectifs de fin de match
+	achievements_p1.check_match_end(left > right, right)
+	achievements_p2.check_match_end(right > left, left)
+	
 	var winner_text = ""
 	var winner_color = Color.WHITE
 	
@@ -221,22 +310,122 @@ func end_match():
 		winner_text = "ÉGALITÉ!"
 		winner_color = Color(1, 1, 0, 1)
 	
-	show_end_panel(winner_text, winner_color, left, right)
+	show_end_panel_with_achievements(winner_text, winner_color, left, right)
 
-func show_end_panel(winner_text: String, winner_color: Color, score_left: int, score_right: int):
+# Panneau de fin avec objectifs
+func show_end_panel_with_achievements(winner_text: String, winner_color: Color, score_left: int, score_right: int):
 	var winner_label = $UI/EndMatchPanel/VBoxContainer/WinnerLabel
 	var score_final = $UI/EndMatchPanel/VBoxContainer/ScoreLabel
 	var return_btn = $UI/EndMatchPanel/VBoxContainer/ReturnButton
-	var score_in_game = $UI/ScoreLabel
+	var vbox = $UI/EndMatchPanel/VBoxContainer
 	
-	score_in_game.visible = false	
+	$UI/ScoreLabel.visible = false
+	
+	# Nettoyer les anciens éléments
+	for child in vbox.get_children():
+		if child != winner_label and child != score_final and child != return_btn:
+			child.queue_free()
+	
 	winner_label.text = winner_text
 	winner_label.add_theme_color_override("font_color", winner_color)
 	score_final.text = "Score Final\n%d - %d" % [score_left, score_right]
 	
+	# NOUVEAU : Panneau des objectifs
+	var achievements_scroll = ScrollContainer.new()
+	achievements_scroll.custom_minimum_size = Vector2(800, 400)
+	vbox.add_child(achievements_scroll)
+	vbox.move_child(achievements_scroll, 2)
+	
+	var achievements_container = VBoxContainer.new()
+	achievements_scroll.add_child(achievements_container)
+	
+	# Titre
+	var title = Label.new()
+	title.text = "🏆 OBJECTIFS DU MATCH"
+	title.add_theme_font_size_override("font_size", 32)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	achievements_container.add_child(title)
+	
+	# Progression globale
+	var total_unlocked = achievements_p1.get_unlocked_count() + achievements_p2.get_unlocked_count()
+	var total_possible = achievements_p1.get_total_count() * 2
+	
+	var progress = Label.new()
+	progress.text = "Débloqués ce match: %d/%d" % [total_unlocked, total_possible]
+	progress.add_theme_font_size_override("font_size", 18)
+	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	achievements_container.add_child(progress)
+	
+	# Objectifs par joueur
+	for player_data in [
+		{"name": "🔴 JOUEUR ROUGE", "achievements": achievements_p1, "color": Color(1, 0.2, 0)},
+		{"name": "🔵 JOUEUR BLEU", "achievements": achievements_p2, "color": Color(0, 0.4, 1)}
+	]:
+		var player_title = Label.new()
+		player_title.text = player_data["name"]
+		player_title.add_theme_font_size_override("font_size", 24)
+		player_title.add_theme_color_override("font_color", player_data["color"])
+		player_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		achievements_container.add_child(player_title)
+		
+		var player_achievements: Achievements = player_data["achievements"]
+		
+		# Grille d'objectifs
+		var grid = GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 20)
+		grid.add_theme_constant_override("v_separation", 10)
+		achievements_container.add_child(grid)
+		
+		for achievement_id in player_achievements.achievements.keys():
+			var achievement = player_achievements.achievements[achievement_id]
+			var panel = Panel.new()
+			panel.custom_minimum_size = Vector2(350, 80)
+			
+			var hbox = HBoxContainer.new()
+			hbox.set_anchors_preset(Control.PRESET_FULL_RECT)
+			hbox.add_theme_constant_override("separation", 15)
+			panel.add_child(hbox)
+			
+			# Icône
+			var icon = Label.new()
+			icon.text = achievement["icon"]
+			icon.add_theme_font_size_override("font_size", 40)
+			hbox.add_child(icon)
+			
+			# Nom + Description
+			var info_vbox = VBoxContainer.new()
+			hbox.add_child(info_vbox)
+			
+			var name_label = Label.new()
+			name_label.text = achievement["name"]
+			name_label.add_theme_font_size_override("font_size", 18)
+			info_vbox.add_child(name_label)
+			
+			var desc_label = Label.new()
+			desc_label.text = achievement["description"]
+			desc_label.add_theme_font_size_override("font_size", 12)
+			desc_label.modulate = Color(0.8, 0.8, 0.8)
+			info_vbox.add_child(desc_label)
+			
+			# Statut
+			var status = Label.new()
+			if achievement["unlocked"]:
+				status.text = "✅"
+				panel.modulate = Color(1, 1, 1, 1)
+			else:
+				status.text = "🔒"
+				panel.modulate = Color(0.5, 0.5, 0.5, 0.7)
+			status.add_theme_font_size_override("font_size", 24)
+			hbox.add_child(status)
+			
+			grid.add_child(panel)
+	
+	# Connecter le bouton retour
 	if not return_btn.pressed.is_connected(_on_return_to_menu):
 		return_btn.pressed.connect(_on_return_to_menu)
 	
+	# Animation
 	end_match_panel.visible = true
 	end_match_panel.modulate.a = 0
 	
