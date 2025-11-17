@@ -1,7 +1,7 @@
 extends Node3D
 
 signal goal_scored(team)  # Signal pour notifier qu'un but est marqué
-signal reset_positions()  # Nouveau signal
+signal reset_positions()
 
 @export var score_left := 0
 @export var score_right := 0
