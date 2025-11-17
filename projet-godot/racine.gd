@@ -126,11 +126,11 @@ func _on_goal_scored(team):
 	play_goal_animation(team)
 
 # Callbacks pour afficher les objectifs débloqués
-func _on_achievement_unlocked_p1(name: String, description: String, icon: String):
-	show_achievement_popup(name, description, icon, Color(1, 0.2, 0))
+func _on_achievement_unlocked_p1(nom: String, description: String, icon: String):
+	show_achievement_popup(nom, description, icon, Color(1, 0.2, 0))
 
-func _on_achievement_unlocked_p2(name: String, description: String, icon: String):
-	show_achievement_popup(name, description, icon, Color(0, 0.4, 1))
+func _on_achievement_unlocked_p2(nom: String, description: String, icon: String):
+	show_achievement_popup(nom, description, icon, Color(0, 0.4, 1))
 
 # NOUVEAU : Popup d'objectif débloqué
 func show_achievement_popup(achievement_name: String, description: String, icon: String, color: Color):

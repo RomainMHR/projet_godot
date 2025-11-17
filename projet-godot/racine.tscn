@@ -108,9 +108,9 @@ grow_vertical = 2
 
 [node name="Player1Container" type="SubViewportContainer" parent="UI/SplitScreenContainer"]
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = -1
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_right = 576.0
 grow_vertical = 2
 stretch = true
 
@@ -124,12 +124,10 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -30,
 
 [node name="Player2Container" type="SubViewportContainer" parent="UI/SplitScreenContainer"]
 layout_mode = 1
-anchors_preset = 13
+anchors_preset = -1
 anchor_left = 0.5
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -1.0
-offset_right = 575.0
 grow_horizontal = 2
 grow_vertical = 2
 stretch = true
