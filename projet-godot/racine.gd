@@ -5,6 +5,8 @@ extends Node3D
 @onready var boost_bar2 = $UI/ProgressBar2
 @onready var timer_label = $UI/TimerLabel
 @onready var pause_panel = $UI/PausePanel
+@onready var speed_label1 = $UI/SpeedLabel1
+@onready var speed_label2 = $UI/SpeedLabel2
 
 @export var match_duration := 300.0
 var time_remaining := 0.0
@@ -34,12 +36,10 @@ func _ready():
 	time_remaining = GlobalSettings.match_duration
 	update_timer_display()
 	
-	# Si vous utilisez le panneau de fin
 	if has_node("UI/EndMatchPanel/VBoxContainer/ReturnButton"):
 		$UI/EndMatchPanel/VBoxContainer/ReturnButton.pressed.connect(_on_return_to_menu)
 
 func _input(event):
-	# Détecter la touche Échap
 	if event.is_action_pressed("pause") and not match_ended:
 		toggle_pause()
 
@@ -47,11 +47,9 @@ func toggle_pause():
 	is_paused = !is_paused
 	
 	if is_paused:
-		# Mettre le jeu en pause
 		get_tree().paused = true
 		pause_panel.visible = true
 	else:
-		# Reprendre le jeu
 		get_tree().paused = false
 		pause_panel.visible = false
 
@@ -65,9 +63,38 @@ func _process(delta):
 			end_match()
 		
 		update_timer_display()
+		update_speed_displays()
 
-func _on_goal_scored(_team):
+func update_speed_displays():
+	var car1 = $UI/SplitScreenContainer/Player1Container/Player1Viewport/Car
+	var car2 = $UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2
+	
+	# Calculer vitesse en km/h (multiplier par 3.6 pour convertir m/s en km/h)
+	var speed1 = car1.linear_velocity.length() * 3.6
+	var speed2 = car2.linear_velocity.length() * 3.6
+	
+	# Afficher avec couleur selon vitesse
+	speed_label1.text = "%d km/h" % int(speed1)
+	speed_label2.text = "%d km/h" % int(speed2)
+	
+	# Changer couleur selon vitesse
+	if speed1 > 80:
+		speed_label1.add_theme_color_override("font_color", Color(1, 0.2, 0))  # Rouge rapide
+	elif speed1 > 50:
+		speed_label1.add_theme_color_override("font_color", Color(1, 0.8, 0))  # Orange moyen
+	else:
+		speed_label1.add_theme_color_override("font_color", Color.WHITE)  # Blanc lent
+	
+	if speed2 > 80:
+		speed_label2.add_theme_color_override("font_color", Color(0, 0.4, 1))  # Bleu rapide
+	elif speed2 > 50:
+		speed_label2.add_theme_color_override("font_color", Color(0.4, 0.8, 1))  # Cyan moyen
+	else:
+		speed_label2.add_theme_color_override("font_color", Color.WHITE)  # Blanc lent
+
+func _on_goal_scored(team):
 	update_score_display()
+	play_goal_animation(team)
 
 func _on_reset_positions():
 	var car1 = $UI/SplitScreenContainer/Player1Container/Player1Viewport/Car
@@ -106,16 +133,81 @@ func _on_boost_changed_p2(value):
 
 @onready var end_match_panel = $UI/EndMatchPanel
 
+# NOUVEAU : Animation de but
+func play_goal_animation(team: String):
+	# Créer un label temporaire pour "GOAL!"
+	var goal_label = Label.new()
+	goal_label.text = "GOAL!"
+	goal_label.add_theme_font_size_override("font_size", 120)
+	goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	goal_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	
+	# Couleur selon l'équipe
+	if team == "left":
+		goal_label.add_theme_color_override("font_color", Color(1, 0.2, 0))  # Rouge
+	else:
+		goal_label.add_theme_color_override("font_color", Color(0, 0.4, 1))  # Bleu
+	
+	# Position au centre de l'écran
+	goal_label.set_anchors_preset(Control.PRESET_CENTER)
+	goal_label.position = Vector2(-200, -100)
+	goal_label.size = Vector2(400, 200)
+	
+	# Ajouter à l'UI
+	$UI.add_child(goal_label)
+	
+	# Animation
+	goal_label.modulate.a = 0
+	goal_label.scale = Vector2(0.1, 0.1)
+	
+	var tween = create_tween()
+	tween.set_parallel(true)
+	
+	# Apparition + zoom
+	tween.tween_property(goal_label, "modulate:a", 1.0, 0.2)
+	tween.tween_property(goal_label, "scale", Vector2(1.3, 1.3), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	
+	# Attendre un peu
+	tween.chain()
+	tween.tween_property(goal_label, "scale", Vector2(1.0, 1.0), 0.2)
+	
+	# Disparition
+	tween.chain()
+	tween.tween_property(goal_label, "modulate:a", 0.0, 0.3)
+	tween.tween_property(goal_label, "scale", Vector2(2.0, 2.0), 0.3)
+	
+	# Supprimer après animation
+	await tween.finished
+	goal_label.queue_free()
+	
+	# Shake du score
+	shake_score_label()
+
+# NOUVEAU : Shake du score
+func shake_score_label():
+	var original_pos = score_label.position
+	var shake_amount = 10.0
+	var shake_duration = 0.5
+	var shake_steps = 10
+	
+	for i in range(shake_steps):
+		var offset = Vector2(
+			randf_range(-shake_amount, shake_amount),
+			randf_range(-shake_amount, shake_amount)
+		)
+		score_label.position = original_pos + offset
+		await get_tree().create_timer(shake_duration / shake_steps).timeout
+	
+	score_label.position = original_pos
+
 func end_match():
 	print("Match terminé!")
 	var left = $Arena.score_left
 	var right = $Arena.score_right
 	
-	# Arrêter les voitures
 	$UI/SplitScreenContainer/Player1Container/Player1Viewport/Car.set_physics_process(false)
 	$UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2.set_physics_process(false)
 	
-	# Déterminer le gagnant
 	var winner_text = ""
 	var winner_color = Color.WHITE
 	
@@ -129,11 +221,9 @@ func end_match():
 		winner_text = "ÉGALITÉ!"
 		winner_color = Color(1, 1, 0, 1)
 	
-	# Afficher le panneau avec animation
 	show_end_panel(winner_text, winner_color, left, right)
 
 func show_end_panel(winner_text: String, winner_color: Color, score_left: int, score_right: int):
-	# Configurer le panneau
 	var winner_label = $UI/EndMatchPanel/VBoxContainer/WinnerLabel
 	var score_final = $UI/EndMatchPanel/VBoxContainer/ScoreLabel
 	var return_btn = $UI/EndMatchPanel/VBoxContainer/ReturnButton
@@ -144,18 +234,15 @@ func show_end_panel(winner_text: String, winner_color: Color, score_left: int, s
 	winner_label.add_theme_color_override("font_color", winner_color)
 	score_final.text = "Score Final\n%d - %d" % [score_left, score_right]
 	
-	# Connecter le bouton
 	if not return_btn.pressed.is_connected(_on_return_to_menu):
 		return_btn.pressed.connect(_on_return_to_menu)
 	
-	# Animation d'apparition
 	end_match_panel.visible = true
 	end_match_panel.modulate.a = 0
 	
 	var tween = create_tween()
 	tween.tween_property(end_match_panel, "modulate:a", 1.0, 0.5)
 	
-	# Animation du texte gagnant
 	winner_label.scale = Vector2(0.5, 0.5)
 	tween.parallel().tween_property(winner_label, "scale", Vector2(1.2, 1.2), 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_ELASTIC)
 	tween.tween_property(winner_label, "scale", Vector2(1.0, 1.0), 0.3)
@@ -163,7 +250,6 @@ func show_end_panel(winner_text: String, winner_color: Color, score_left: int, s
 func _on_return_to_menu():
 	get_tree().change_scene_to_file("res://main_menu.tscn")
 
-# Fonctions du menu pause
 func _on_resume_pressed():
 	toggle_pause()
 

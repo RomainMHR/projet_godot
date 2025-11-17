@@ -73,6 +73,31 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 28
 text = "5:00"
 
+[node name="SpeedLabel1" type="Label" parent="UI"]
+z_index = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -23.0
+offset_right = 55.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 32
+text = "0 km/h"
+
+[node name="SpeedLabel2" type="Label" parent="UI"]
+z_index = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -108.0
+offset_top = -45.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 32
+text = "0 km/h"
+
 [node name="SplitScreenContainer" type="Control" parent="UI"]
 layout_mode = 3
 anchors_preset = 15
