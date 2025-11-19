@@ -41,9 +41,27 @@ func _ready():
 
 func is_on_ground() -> bool:
 	var space_state = get_world_3d().direct_space_state
-	var query = PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * 1.0)
-	var result = space_state.intersect_ray(query)
-	return result.size() > 0
+	# On lance 4 rayons depuis les coins de la voiture pour une meilleure détection
+	var raycast_distance = 1.5
+	var raycast_positions = [
+		Vector3(0.8, 0, 0.8),    # Avant-droit
+		Vector3(-0.8, 0, 0.8),   # Avant-gauche
+		Vector3(0.8, 0, -0.8),   # Arrière-droit
+		Vector3(-0.8, 0, -0.8)   # Arrière-gauche
+	]
+	
+	for local_pos in raycast_positions:
+		# Convertir la position locale en position globale
+		var world_pos = global_position + transform.basis * local_pos
+		# Lancer un rayon vers le bas
+		var query = PhysicsRayQueryParameters3D.create(world_pos, world_pos + Vector3.DOWN * raycast_distance)
+		var result = space_state.intersect_ray(query)
+		
+		# Si au moins un rayon touche le sol, on est au sol
+		if result.size() > 0:
+			return true
+	
+	return false
 
 func _physics_process(delta):
 	if not inputs_enabled:
@@ -138,50 +156,39 @@ func check_flip_status(delta):
 	if not auto_correct_enabled:
 		return
 	
-	# 1. On ne vérifie QUE si la voiture touche le sol.
-	# Si on est en l'air, on a le droit de faire des tonneaux !
-	if not is_on_ground():
-		flip_timer = 0.0
-		return
-	
-	# 2. Récupérer l'orientation verticale de la voiture
-	# transform.basis.y correspond au vecteur qui sort du toit de la voiture
+	# Récupérer l'orientation verticale de la voiture
 	var car_up = transform.basis.y.dot(Vector3.UP)
 	
-	# 3. Vérifier l'angle
-	# Si < 0.4, cela signifie que la voiture est penchée à plus de ~65 degrés
-	# Cela couvre donc : être sur le toit (négatif) ET être sur le côté (proche de 0)
-	if car_up < 0.4:
+	# Vérifier si la voiture est retournée ET qu'elle touche le sol
+	# car_up > 0.7 = droite, car_up < 0.7 = retournée ou sur le côté
+	if car_up < 0.7 and is_on_ground():
 		flip_timer += delta
 		
-		# Astuce visuelle (optionnelle) : On peut afficher un petit message ou un son ici
-		if flip_timer > 0.5 and flip_timer < 0.6:
-			print("La voiture va être redressée...")
-		
-		# Si la situation dure plus longtemps que le délai (ex: 2 secondes)
 		if flip_timer >= flip_check_delay:
+			print(">>> REDRESSEMENT <<<")
 			reset_car_orientation()
 			flip_timer = 0.0
 	else:
-		# Si la voiture est à peu près droite, on reset le timer
+		# Si la voiture est droite ou en l'air, on reset le timer
 		flip_timer = 0.0
 
-# Remet la voiture sur ses roues
 func reset_car_orientation():
+	print("RESET - Position avant: ", global_position, " Rotation avant: ", rotation)
+	
 	# Arrêter tous les mouvements
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	
-	# Calculer la nouvelle rotation (garde seulement la rotation Y)
-	var current_y_rotation = rotation.y
+	# Garder SEULEMENT la rotation Y (direction)
+	var current_y = rotation.y
 	
-	# Remettre la voiture droite, en gardant sa direction
-	rotation = Vector3(0, current_y_rotation, 0)
+	# Remettre complètement droite
+	rotation = Vector3(0, current_y, 0)
 	
-	# Remonter légèrement pour éviter d'être coincé
-	global_position.y += 2.0
+	# Remonter pour éviter les collisions
+	global_position.y += 3.0
 	
-	print("Voiture remise sur ses roues!")
+	print("RESET - Position après: ", global_position, " Rotation après: ", rotation)
 
 # Vérifie si la voiture est sortie du terrain
 func check_out_of_bounds():

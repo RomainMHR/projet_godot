@@ -71,15 +71,21 @@ func _input(event):
 		toggle_pause()
 
 func toggle_pause():
+	var car1 = $UI/SplitScreenContainer/Player1Container/Player1Viewport/Car
+	var car2 = $UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2
 	is_paused = !is_paused
 	
 	# Je fige le jeu complet avec get_tree().paused
 	if is_paused:
 		get_tree().paused = true
 		pause_panel.visible = true
+		car1.inputs_enabled = false
+		car2.inputs_enabled = false
 	else:
 		get_tree().paused = false
 		pause_panel.visible = false
+		car1.inputs_enabled = true # Les touches marchent à nouveau
+		car2.inputs_enabled = true
 
 func _process(delta):
 	if not match_ended:

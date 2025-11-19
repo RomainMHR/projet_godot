@@ -3,6 +3,7 @@ extends Control
 @onready var menu_container = $MenuContainer
 @onready var match_duration_panel = $MatchDurationPanel
 @onready var options_panel = $OptionsPanel
+@onready var menu_music = $MenuMusic  # Ajouter cette ligne
 
 var selected_duration := 300.0
 
@@ -32,6 +33,9 @@ func _ready():
 	menu_container.modulate.a = 0
 	var tween = create_tween()
 	tween.tween_property(menu_container, "modulate:a", 1.0, 0.5)
+	
+	# Lancer la musique du menu
+	menu_music.play()
 
 func apply_settings():
 	# Appliquer plein écran
@@ -55,6 +59,9 @@ func _on_play_pressed():
 
 func _on_duration_selected(duration: float):
 	GlobalSettings.match_duration = duration
+	# S'assurer que la musique est arrêtée
+	menu_music.stop()
+	
 	var tween = create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 0.5)
 	tween.tween_callback(func(): get_tree().change_scene_to_file("res://racine.tscn"))

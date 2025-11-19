@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://cr1fmqmgw0fk2"]
+[gd_scene load_steps=3 format=3 uid="uid://cr1fmqmgw0fk2"]
 
 [ext_resource type="Script" uid="uid://bcmqy1rqks5sp" path="res://main_menu.gd" id="1_06t4h"]
+[ext_resource type="AudioStream" uid="uid://b6xdiqnk0ntkw" path="res://sounds/menu_music.ogg" id="2_7vrkn"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -155,3 +156,7 @@ value = 100.0
 [node name="BackButton" type="Button" parent="OptionsPanel/VBoxContainer"]
 layout_mode = 2
 text = "Retour"
+
+[node name="MenuMusic" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_7vrkn")
+volume_db = -10.0

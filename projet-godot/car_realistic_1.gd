@@ -44,10 +44,27 @@ func _ready():
 # Fonction maison pour voir si on touche le sol avec un Raycast
 func is_on_ground() -> bool:
 	var space_state = get_world_3d().direct_space_state
-	# Je lance un rayon invisible de 1m vers le bas
-	var query = PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * 1.0)
-	var result = space_state.intersect_ray(query)
-	return result.size() > 0
+	# On lance 4 rayons depuis les coins de la voiture pour une meilleure détection
+	var raycast_distance = 1.5
+	var raycast_positions = [
+		Vector3(0.8, 0, 0.8),    # Avant-droit
+		Vector3(-0.8, 0, 0.8),   # Avant-gauche
+		Vector3(0.8, 0, -0.8),   # Arrière-droit
+		Vector3(-0.8, 0, -0.8)   # Arrière-gauche
+	]
+	
+	for local_pos in raycast_positions:
+		# Convertir la position locale en position globale
+		var world_pos = global_position + transform.basis * local_pos
+		# Lancer un rayon vers le bas
+		var query = PhysicsRayQueryParameters3D.create(world_pos, world_pos + Vector3.DOWN * raycast_distance)
+		var result = space_state.intersect_ray(query)
+		
+		# Si au moins un rayon touche le sol, on est au sol
+		if result.size() > 0:
+			return true
+	
+	return false
 
 func _physics_process(delta):
 	# Si on est pendant le "Kickoff", on ne bouge pas !
@@ -141,33 +158,42 @@ func _physics_process(delta):
 	check_out_of_bounds()
 	
 func check_flip_status(delta):
-	if not auto_correct_enabled: return
-	
-	# Je ne vérifie que si je suis au sol (sinon je peux faire des figures !)
-	if not is_on_ground():
-		flip_timer = 0.0
+	if not auto_correct_enabled:
 		return
 	
-	# Produit scalaire pour voir si mon toit pointe vers le haut
+	# Récupérer l'orientation verticale de la voiture
 	var car_up = transform.basis.y.dot(Vector3.UP)
 	
-	# Si < 0.4, je suis sur le côté ou sur le toit
-	if car_up < 0.4:
+	# Vérifier si la voiture est retournée ET qu'elle touche le sol
+	# car_up > 0.7 = droite, car_up < 0.7 = retournée ou sur le côté
+	if car_up < 0.7 and is_on_ground():
 		flip_timer += delta
+		
 		if flip_timer >= flip_check_delay:
+			print(">>> REDRESSEMENT <<<")
 			reset_car_orientation()
 			flip_timer = 0.0
 	else:
+		# Si la voiture est droite ou en l'air, on reset le timer
 		flip_timer = 0.0
 
 func reset_car_orientation():
-	# Je stoppe tout et je remets la voiture droite
+	print("RESET - Position avant: ", global_position, " Rotation avant: ", rotation)
+	
+	# Arrêter tous les mouvements
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
+	
+	# Garder SEULEMENT la rotation Y (direction)
 	var current_y = rotation.y
+	
+	# Remettre complètement droite
 	rotation = Vector3(0, current_y, 0)
-	global_position.y += 1.5 # Un peu en hauteur pour pas glitcher
-	print("Oups, je me suis remis sur mes roues !")
+	
+	# Remonter pour éviter les collisions
+	global_position.y += 3.0
+	
+	print("RESET - Position après: ", global_position, " Rotation après: ", rotation)
 
 func check_out_of_bounds():
 	# Si je suis tombé ou sorti de la map, je respawn
