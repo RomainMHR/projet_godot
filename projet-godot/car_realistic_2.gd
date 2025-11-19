@@ -32,6 +32,8 @@ var max_jump_delay := 1.5
 var flip_timer := 0.0
 var is_flipped := false
 
+var inputs_enabled := true
+
 signal boost_changed(value)
 
 func _ready():
@@ -44,6 +46,8 @@ func is_on_ground() -> bool:
 	return result.size() > 0
 
 func _physics_process(delta):
+	if not inputs_enabled:
+		return
 	# Récupérer les inputs - Joueur 2
 	var forward = 0.0
 	var turn = 0.0

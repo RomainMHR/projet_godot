@@ -34,6 +34,8 @@ var is_flipped := false
 
 signal boost_changed(value)
 
+var inputs_enabled := true
+
 func _ready():
 	current_boost = max_boost
 
@@ -44,6 +46,8 @@ func is_on_ground() -> bool:
 	return result.size() > 0
 
 func _physics_process(delta):
+	if not inputs_enabled:
+		return
 	# Récupérer les inputs - Joueur 1
 	var forward = 0.0
 	var turn = 0.0

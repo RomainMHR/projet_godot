@@ -7,6 +7,7 @@ extends Node3D
 @onready var pause_panel = $UI/PausePanel
 @onready var speed_label1 = $UI/SpeedLabel1
 @onready var speed_label2 = $UI/SpeedLabel2
+@onready var countdown_label = $UI/CountdownLabel
 
 @export var match_duration := 300.0
 var time_remaining := 0.0
@@ -19,7 +20,7 @@ var car1_start_rotation := Vector3(0, deg_to_rad(90), 0)
 var car2_start_position := Vector3(30, 0.5, 0)
 var car2_start_rotation := Vector3(0, deg_to_rad(-90), 0)
 
-# NOUVEAU : Objectifs
+# Objectifs
 var achievements_p1: Achievements
 var achievements_p2: Achievements
 
@@ -52,6 +53,11 @@ func _ready():
 	# Connecter les signaux
 	achievements_p1.achievement_unlocked.connect(_on_achievement_unlocked_p1)
 	achievements_p2.achievement_unlocked.connect(_on_achievement_unlocked_p2)
+	
+	# On attend une frame pour être sûr que tout est chargé
+	await get_tree().process_frame
+	# On lance le Kickoff
+	start_kickoff()
 
 func _input(event):
 	if event.is_action_pressed("pause") and not match_ended:
@@ -123,7 +129,15 @@ func _on_goal_scored(team):
 		achievements_p2.add_goal()
 	
 	update_score_display()
-	play_goal_animation(team)
+	# Animation "GOAL!"
+	await play_goal_animation(team) # On attend la fin de l'animation du texte GOAL
+	
+	# Petite pause dramatique supplémentaire
+	await get_tree().create_timer(1.0).timeout
+	
+	# Si le match n'est pas fini, on lance le compte à rebours
+	if not match_ended:
+		start_kickoff()
 
 # Callbacks pour afficher les objectifs débloqués
 func _on_achievement_unlocked_p1(nom: String, description: String, icon: String):
@@ -449,3 +463,41 @@ func _on_restart_pressed():
 func _on_menu_pressed():
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://main_menu.tscn")
+	
+func start_kickoff():
+	var car1 = $UI/SplitScreenContainer/Player1Container/Player1Viewport/Car
+	var car2 = $UI/SplitScreenContainer/Player2Container/Player2Viewport/Car2
+	
+	# 1. Couper les inputs et figer la physique
+	car1.inputs_enabled = false  # <-- NOUVEAU
+	car2.inputs_enabled = false  # <-- NOUVEAU
+	car1.freeze = true
+	car2.freeze = true
+	
+	# 2. Reset positions (Important de le faire APRES avoir coupé les inputs)
+	$Arena.reset_all()
+	
+	# Sécurité supplémentaire : Forcer l'arrêt total
+	car1.linear_velocity = Vector3.ZERO
+	car1.angular_velocity = Vector3.ZERO
+	car2.linear_velocity = Vector3.ZERO
+	car2.angular_velocity = Vector3.ZERO
+	
+	# 3. Animation du compte à rebours
+	countdown_label.visible = true
+	var counts = ["3", "2", "1", "GO!"]
+	
+	for text in counts:
+		countdown_label.text = text
+		# ... (ton code d'animation Tween ici) ...
+		# Petite astuce : Si tu utilises await, assure-toi que la scène existe toujours
+		if not is_inside_tree(): return 
+		
+		await get_tree().create_timer(1.0).timeout
+	
+	# 4. Libérer tout le monde !
+	countdown_label.visible = false
+	car1.freeze = false
+	car2.freeze = false
+	car1.inputs_enabled = true
+	car2.inputs_enabled = true

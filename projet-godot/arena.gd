@@ -16,14 +16,14 @@ func _on_goal_left_entered(body):
 		score_right += 1  # L'équipe de droite marque
 		print("Goal! Score Right: ", score_right)
 		goal_scored.emit("right")
-		reset_all()
+		# reset_all()
 
 func _on_goal_right_entered(body):
 	if body.name == "Ball":
 		score_left += 1  # L'équipe de gauche marque
 		print("Goal! Score Left: ", score_left)
 		goal_scored.emit("left")
-		reset_all()
+		# reset_all()
 
 func reset_all():
 	reset_ball()
