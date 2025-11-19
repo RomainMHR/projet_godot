@@ -138,21 +138,33 @@ func check_flip_status(delta):
 	if not auto_correct_enabled:
 		return
 	
-	# Récupérer le vecteur "up" de la voiture
-	var up_direction = transform.basis.y
+	# 1. On ne vérifie QUE si la voiture touche le sol.
+	# Si on est en l'air, on a le droit de faire des tonneaux !
+	if not is_on_ground():
+		flip_timer = 0.0
+		return
 	
-	# Si le vecteur pointe vers le bas, la voiture est retournée
-	if up_direction.y < -0.3:  # Seuil : -0.3 = environ 70° d'inclinaison
+	# 2. Récupérer l'orientation verticale de la voiture
+	# transform.basis.y correspond au vecteur qui sort du toit de la voiture
+	var car_up = transform.basis.y.dot(Vector3.UP)
+	
+	# 3. Vérifier l'angle
+	# Si < 0.4, cela signifie que la voiture est penchée à plus de ~65 degrés
+	# Cela couvre donc : être sur le toit (négatif) ET être sur le côté (proche de 0)
+	if car_up < 0.4:
 		flip_timer += delta
-		is_flipped = true
 		
-		# Si retournée pendant plus de flip_check_delay secondes
+		# Astuce visuelle (optionnelle) : On peut afficher un petit message ou un son ici
+		if flip_timer > 0.5 and flip_timer < 0.6:
+			print("La voiture va être redressée...")
+		
+		# Si la situation dure plus longtemps que le délai (ex: 2 secondes)
 		if flip_timer >= flip_check_delay:
 			reset_car_orientation()
 			flip_timer = 0.0
 	else:
+		# Si la voiture est à peu près droite, on reset le timer
 		flip_timer = 0.0
-		is_flipped = false
 
 # Remet la voiture sur ses roues
 func reset_car_orientation():

@@ -1,6 +1,7 @@
-[gd_scene load_steps=22 format=3 uid="uid://cbtbk5pdu2coh"]
+[gd_scene load_steps=23 format=3 uid="uid://cbtbk5pdu2coh"]
 
 [ext_resource type="Script" uid="uid://ckrqwfe2vh4hi" path="res://car_realistic_2.gd" id="1_rwnok"]
+[ext_resource type="Script" uid="uid://d2atsqop6c8wp" path="res://camera_follow.gd" id="2_s814q"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
 albedo_color = Color(0.09009827, 0.5873107, 0.88578373, 1)
@@ -226,6 +227,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.66296387, 0.08544922)
 shape = SubResource("BoxShape3D_collision")
 
 [node name="CameraPivot" type="Node3D" parent="."]
-transform = Transform3D(-1, 2.2626683e-08, -8.4443926e-08, 0, 0.96592593, 0.25881907, 8.742278e-08, 0.25881907, -0.96592593, 0, 3, -5)
+script = ExtResource("2_s814q")
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot"]
