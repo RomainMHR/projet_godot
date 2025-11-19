@@ -8,6 +8,7 @@ extends Node3D
 @onready var speed_label1 = $UI/SpeedLabel1
 @onready var speed_label2 = $UI/SpeedLabel2
 @onready var countdown_label = $UI/CountdownLabel
+@onready var ball = $Ball
 
 @export var match_duration := 300.0
 var time_remaining := 0.0
@@ -122,6 +123,9 @@ func update_speed_displays():
 		speed_label2.add_theme_color_override("font_color", Color.WHITE)
 
 func _on_goal_scored(team):
+	ball.visible = false
+	ball.freeze = true
+	ball.linear_velocity = Vector3.ZERO
 	# Incrémenter les buts pour les objectifs
 	if team == "left":
 		achievements_p1.add_goal()
@@ -474,6 +478,9 @@ func start_kickoff():
 	car1.freeze = true
 	car2.freeze = true
 	
+	ball.visible = false
+	ball.freeze = true
+	
 	# 2. Reset positions (Important de le faire APRES avoir coupé les inputs)
 	$Arena.reset_all()
 	
@@ -489,15 +496,15 @@ func start_kickoff():
 	
 	for text in counts:
 		countdown_label.text = text
-		# ... (ton code d'animation Tween ici) ...
-		# Petite astuce : Si tu utilises await, assure-toi que la scène existe toujours
-		if not is_inside_tree(): return 
+		# Si on arrive au texte "GO!", on fait apparaître le ballon
+		if text == "GO!":
+			ball.visible = true   # Le ballon devient visible
+			ball.freeze = false   # La physique reprend (il tombe)
+			countdown_label.visible = false
+			car1.freeze = false
+			car2.freeze = false
+			car1.inputs_enabled = true
+			car2.inputs_enabled = true
 		
+		if not is_inside_tree(): return 
 		await get_tree().create_timer(1.0).timeout
-	
-	# 4. Libérer tout le monde !
-	countdown_label.visible = false
-	car1.freeze = false
-	car2.freeze = false
-	car1.inputs_enabled = true
-	car2.inputs_enabled = true
