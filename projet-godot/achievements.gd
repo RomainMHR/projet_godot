@@ -1,11 +1,12 @@
 extends Node
 class_name Achievements
 
+# Signal pour afficher le popup quand on gagne un succès
 signal achievement_unlocked(achievement_name: String, description: String, icon: String)
 
 var unlocked_achievements := []
 
-# Définition des objectifs
+# Dictionnaire qui contient tous les trophées possibles
 var achievements := {
 	"first_goal": {
 		"name": "Premier But",
@@ -57,15 +58,17 @@ var achievements := {
 	}
 }
 
-# Variables pour tracker
+# Variables pour compter ce qui se passe pendant le match
 var goals_scored := 0
 var max_speed := 0.0
 var was_losing := false
 
+# Appelé quand on marque un but
 func add_goal():
 	goals_scored += 1
 	check_goal_achievements()
 
+# Appelé à chaque frame pour vérifier la vitesse
 func update_max_speed(speed: float):
 	if speed > max_speed:
 		max_speed = speed
@@ -74,45 +77,42 @@ func update_max_speed(speed: float):
 func set_was_losing():
 	was_losing = true
 
+# Vérifications à la fin du match
 func check_match_end(did_win: bool, opponent_goals: int):
-	# Victorieux
 	if did_win and not achievements["winner"]["unlocked"]:
 		unlock_achievement("winner")
 	
-	# Remontada
 	if did_win and was_losing and not achievements["comeback"]["unlocked"]:
 		unlock_achievement("comeback")
 	
-	# Blanchissage
 	if did_win and opponent_goals == 0 and not achievements["shutout"]["unlocked"]:
 		unlock_achievement("shutout")
 
+# Vérifications des buts
 func check_goal_achievements():
-	# Premier but
 	if goals_scored >= 1 and not achievements["first_goal"]["unlocked"]:
 		unlock_achievement("first_goal")
 	
-	# Triplé
 	if goals_scored >= 3 and not achievements["hat_trick"]["unlocked"]:
 		unlock_achievement("hat_trick")
-	
-	# Quintuplé
+		
 	if goals_scored >= 5 and not achievements["five_goals"]["unlocked"]:
 		unlock_achievement("five_goals")
 
+# Vérifications de la vitesse
 func check_speed_achievements():
-	# Démon de vitesse
 	if max_speed >= 100 and not achievements["speed_demon"]["unlocked"]:
 		unlock_achievement("speed_demon")
-	
-	# Bolide
+		
 	if max_speed >= 120 and not achievements["speedster"]["unlocked"]:
 		unlock_achievement("speedster")
 
+# Fonction générique pour débloquer un succès
 func unlock_achievement(id: String):
 	if achievements.has(id) and not achievements[id]["unlocked"]:
 		achievements[id]["unlocked"] = true
 		unlocked_achievements.append(id)
+		# J'envoie le signal pour que l'interface affiche le popup
 		achievement_unlocked.emit(
 			achievements[id]["name"], 
 			achievements[id]["description"],
