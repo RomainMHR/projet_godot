@@ -185,10 +185,8 @@ func respawn_car():
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	
-	# Position de départ (à adapter selon ton jeu)
-	# Pour le joueur 1 : (-30, 1, 0)
-	# Pour le joueur 2 : (30, 1, 0)
-	var spawn_pos = Vector3(-30, 1, 0)  # Modifie selon le joueur
+	# Position de départ
+	var spawn_pos = Vector3(30, 1, 0)
 	var spawn_rot = Vector3(0, deg_to_rad(90), 0)
 	
 	global_position = spawn_pos
