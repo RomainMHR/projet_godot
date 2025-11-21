@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=3 uid="uid://d3itycm8kc7o5"]
+[gd_scene load_steps=8 format=3 uid="uid://d3itycm8kc7o5"]
 
 [ext_resource type="Script" uid="uid://4nodgsivev2j" path="res://racine.gd" id="1_0tuo0"]
 [ext_resource type="PackedScene" uid="uid://clf72f1beptp0" path="res://arena.tscn" id="1_4vgkv"]
 [ext_resource type="PackedScene" uid="uid://k5rk8l0p6ebw" path="res://ball.tscn" id="3_rkcwo"]
 [ext_resource type="PackedScene" uid="uid://cbtbk5pdu2coh" path="res://car_realistic_2.tscn" id="3_rlwjj"]
 [ext_resource type="PackedScene" uid="uid://dwqt0gont4hkn" path="res://car_realistic_1.tscn" id="4_ns5mm"]
+[ext_resource type="AudioStream" uid="uid://clm7htwf46wej" path="res://sounds/football-game-in-a-big-arena-31575.mp3" id="6_6qlrk"]
+[ext_resource type="AudioStream" uid="uid://887ykevay25p" path="res://sounds/goal-sfx-95846.mp3" id="7_gi8kb"]
 
 [node name="Racine" type="Node3D"]
 script = ExtResource("1_0tuo0")
@@ -242,3 +244,11 @@ text = "Retour"
 
 [node name="Ball" parent="." instance=ExtResource("3_rkcwo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+
+[node name="AmbienceSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_6qlrk")
+volume_db = -15.0
+autoplay = true
+
+[node name="GoalSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_gi8kb")

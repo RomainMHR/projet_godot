@@ -12,6 +12,8 @@ extends Node3D
 @onready var countdown_label = $UI/CountdownLabel
 @onready var ball = $Ball
 @onready var end_match_panel = $UI/EndMatchPanel
+@onready var ambience_sound = $AmbienceSound
+@onready var goal_sound = $GoalSound
 
 # --- PARAMÈTRES DE JEU ---
 @export var match_duration := 300.0 # Durée par défaut (sera écrasée par les options)
@@ -147,6 +149,9 @@ func _on_goal_scored(team):
 	ball.visible = false
 	ball.freeze = true
 	ball.linear_velocity = Vector3.ZERO
+	
+	if goal_sound:
+		goal_sound.play()
 	
 	# Je donne le but au bon joueur pour les stats
 	if team == "left":
@@ -337,6 +342,10 @@ func shake_score_label():
 # Fin du match
 func end_match():
 	print("Match terminé!")
+	
+	if ambience_sound:
+		ambience_sound.stop()
+		
 	var left = $Arena.score_left
 	var right = $Arena.score_right
 	
